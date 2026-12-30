@@ -1,38 +1,42 @@
 # tasks-mcp
 
-An [MCP](https://modelcontextprotocol.io) server that lets an assistant manage the to-dos in one CalDAV calendar: add them with due dates, reminders,
-repeats and priority, change them, tick them off (one round of a repeat at a time) and delete them.
+This is an [MCP](https://modelcontextprotocol.io) server for the to-dos in one CalDAV calendar. You can tell an assistant to add a to-do with a due date,
+reminders, repeats and priority. It can also change it, tick it off or delete it. A repeating to-do is ticked off one round at a time.
 
 ## Ideals
 
-- **Standards first, always.** CalDAV ([RFC 4791](https://www.rfc-editor.org/rfc/rfc4791)) and iCalendar ([RFC 5545](https://www.rfc-editor.org/rfc/rfc5545)).
-  Where a popular client differs from the standard, we read what it writes, write the standard form where we can, and list every exception below.
-- **Support everything.** We strive to support every CalDAV server, every to-do app and everything a to-do can carry.
-- **Small.** Libraries do CalDAV, iCalendar, repeat rules and MCP. No tool can reach anything but the one calendar you configure.
+- **Standards first, always.** That means CalDAV ([RFC 4791](https://www.rfc-editor.org/rfc/rfc4791)) and iCalendar
+  ([RFC 5545](https://www.rfc-editor.org/rfc/rfc5545)). Some popular apps don't follow them exactly. We read what they write, write the standard form
+  where we can, and list the exceptions below.
+- **Support all the things.** We strive to support every CalDAV server, every to-do app and everything a to-do can carry.
+- **Keep it small.** Libraries do the CalDAV, iCalendar, repeat rules and MCP. The tools can only reach the one calendar you configure.
 
-**Pull requests are welcome**, above all from people using another server or app. A test with a to-do as your app writes it is the most useful report.
+**Pull requests are welcome**, especially if you use a different server or app. The most useful report is a test with a to-do the way your app writes it.
 
 ## What is tested
 
-Tested mostly on **Apple Reminders** and **Fastmail**. The automated tests run the real server against [Radicale](https://radicale.org) with to-dos
-shaped like Apple Reminders writes them. Adding, reminding, changing and deleting have also been tried on a phone against Fastmail, with the
-notification arriving; how a repeating to-do made here looks in Apple Reminders has not been checked on a phone yet. Other servers and apps should
-work; tell us when they do not.
+Mostly **Apple Reminders** and **Fastmail**.
+
+- The automated tests run the real server against [Radicale](https://radicale.org), with to-dos shaped like Apple Reminders writes them.
+- Adding, reminding, changing and deleting have also been tried against Fastmail. The reminder notification arrived on a phone.
+- I haven't checked on a phone how a repeating to-do made here looks in Apple Reminders.
+
+Other servers and apps should work. Let us know if they don't.
 
 ## Good to know
 
-- **Apple Reminders shows one time.** When a reminder is at a different time from the due time, the list shows the reminder time, with the time in GMT
-  after it, because reminders are stored in UTC. Give both the same time for a plain "Today, 12:28". The server tells assistants this.
+- **Apple Reminders shows one time.** If the reminder and due times differ, the list shows the reminder time with the time in GMT after it. That's because
+  reminders are stored in UTC. Give both the same time to get a plain "Today, 12:28". The server tells assistants this.
 - A to-do only alerts if it has a reminder.
-- Changing the due date does not move reminders: pass them too.
+- Changing the due date doesn't move the reminders. Pass them too.
 - A repeat with extra dates or individually edited rounds is left to the app that made it.
 - `list_tasks` shows every open to-do, and at most 200 finished ones.
 
 ## Where it departs from the standard
 
-- A **repeating** to-do is written with `DTSTART` equal to `DUE`, as Apple Reminders does.
-  [RFC 5545 §3.8.2.3](https://www.rfc-editor.org/rfc/rfc5545#section-3.8.2.3) asks for `DUE` to be later than `DTSTART`, and a repeat needs a `DTSTART`.
-- Existing to-dos written that way are read and edited without complaint, and changing a due date to equal a start date leaves the two equal.
+- A **repeating** to-do is written with `DTSTART` equal to `DUE`, like Apple Reminders does. A repeat needs a `DTSTART`, but
+  [RFC 5545 §3.8.2.3](https://www.rfc-editor.org/rfc/rfc5545#section-3.8.2.3) asks for `DUE` to be later than it.
+- Existing to-dos written that way are read and edited without complaint. If you change a due date to equal the start date, the two stay equal.
 
 ## Run it
 
@@ -51,7 +55,7 @@ TASKS_CALENDAR_URL=https://caldav.example.com/me/tasks/ TASKS_TZ=Europe/London p
 | `TASKS_ALLOWED_HOSTS`, `TASKS_ALLOWED_ORIGINS` | The public name of your proxy, and a browser client's origin. Comma separated. |
 | `TASKS_READ_ONLY` | Set to `1` to offer only `list_tasks`. |
 
-It listens on `127.0.0.1:3200/mcp` and **has no login of its own**: put an authenticating proxy in front before anything else can reach it.
+It listens on `127.0.0.1:3200/mcp` and **has no login of its own**. Put an authenticating proxy in front before anything else can reach it.
 
 ## Versions
 
@@ -94,7 +98,7 @@ Checked on 2026-12-29 (C2). Only dotnet-agents-caldav was run; the others were r
 | [Nextcloud-Organizer-MCP](https://github.com/Vando-sketch/Nextcloud-Organizer-MCP) | completing ends a series; carries events, notes, sharing and OAuth not needed here |
 | [dotnet-agents-caldav](https://github.com/Jhonattan-Souza/dotnet-agents-caldav) 0.4.0 | refuses any edit to a to-do whose due equals its start, which is how Reminders writes them |
 
-These projects move; if one now does all of this, please open an issue.
+These projects move fast. If one does all of this now, please open an issue.
 
 ## License
 
