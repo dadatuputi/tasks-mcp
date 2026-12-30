@@ -1,0 +1,5 @@
+caldav==3.7.0
+icalendar==7.3.3
+mcp==2.4.1
+recurring-ical-events==3.10.3
+python-dateutil==2.9.0.post0
